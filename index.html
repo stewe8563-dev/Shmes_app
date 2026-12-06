@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Шмес — Гронский язык</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0f0f0f;color:#e8dcc0;min-height:100vh;padding-bottom:70px}
+.header{background:linear-gradient(135deg,#1a1a2e,#16213e);padding:15px;text-align:center;border-bottom:2px solid #4a4234}
+.header h1{font-size:22px;color:#f0e6d2;letter-spacing:2px}
+.header p{font-size:12px;opacity:0.7;margin-top:5px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#1a1a1a;border-top:2px solid #4a4234;display:flex;overflow-x:auto;z-index:100}
+.nav button{flex:1;min-width:70px;padding:12px 8px;background:none;border:none;color:#e8dcc0;font-size:11px;cursor:pointer;border-top:3px solid transparent}
+.nav button.active{background:#2a2620;border-top-color:#f0e6d2;color:#f0e6d2}
+.nav button span{display:block;font-size:18px;margin-bottom:3px}
+.page{display:none;padding:15px;max-width:600px;margin:0 auto}
+.page.active{display:block}
+.card{background:#1c1a16;border:1px solid #4a4234;border-radius:12px;padding:15px;margin-bottom:12px}
+.card h3{color:#f0e6d2;font-size:17px;margin-bottom:8px}
+.card p{font-size:14px;line-height:1.5;opacity:0.9}
+.btn{background:linear-gradient(135deg,#667eea,#764ba2);border:none;color:#fff;padding:12px 20px;border-radius:8px;font-size:15px;cursor:pointer;margin:5px 3px}
+.btn:active{transform:scale(0.95)}
+.btn-secondary{background:#2a2620;border:1px solid #4a4234}
+.grid{display:grid;gap:10px}
+.grid-2{grid-template-columns:1fr 1fr}
+.grid-3{grid-template-columns:1fr 1fr 1fr}
+.kb{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:15px 0}
+.key{background:#1c1a16;border:2px solid #4a4234;border-radius:8px;padding:10px 5px;text-align:center;cursor:pointer;min-height:55px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.key:active{background:#e8dcc0;color:#1a1a1a}
+.key b{font-size:18px;display:block}
+.key small{font-size:10px;opacity:0.7;display:block;margin-top:3px}
+textarea{width:100%;min-height:100px;background:#1c1a16;border:1px solid #4a4234;border-radius:8px;color:#e8dcc0;font-size:18px;padding:12px;font-family:monospace;resize:vertical}
+input,select{width:100%;background:#1c1a16;border:1px solid #4a4234;border-radius:8px;color:#e8dcc0;padding:12px;font-size:15px;margin-bottom:10px}
+.word-item{background:#1c1a16;border:1px solid #4a4234;border-radius:8px;padding:12px;margin-bottom:8px}
+.word-item .gr{font-size:18px;color:#ffd98a;font-weight:bold}
+.word-item .ru{font-size:14px;opacity:0.85;margin-top:4px}
+.word-item .meta{font-size:11px;opacity:0.6;margin-top:6px}
+.quiz-q{font-size:22px;font-family:monospace;color:#ffd98a;margin:15px 0;text-align:center}
+.quiz-opt{display:block;width:100%;text-align:left;background:#1c1a16;border:1px solid #4a4234;color:#e8dcc0;padding:15px;border-radius:8px;margin:8px 0;font-size:16px;cursor:pointer}
+.quiz-opt.correct{background:#2c4a2c;border-color:#5fa85f}
+.quiz-opt.wrong{background:#4a2c2c;border-color:#a85f5f}
+.chat-box{height:300px;overflow-y:auto;background:#121110;border:1px solid #4a4234;border-radius:10px;padding:12px;margin-bottom:12px}
+.chat-msg{padding:10px 12px;border-radius:10px;margin:6px 0;font-size:14px;max-width:85%;line-height:1.4}
+.chat-msg.me{background:#3a3320;margin-left:auto}
+.chat-msg.bot{background:#1c1a16;border:1px solid #4a4234}
+.stat{background:#1c1a16;border:1px solid #4a4234;border-radius:10px;padding:15px;text-align:center}
+.stat .num{font-size:28px;color:#ffd98a;font-weight:bold}
+.stat .label{font-size:12px;opacity:0.7;margin-top:5px}
+.lesson{background:#1c1a16;border:1px solid #4a4234;border-radius:10px;padding:15px;margin-bottom:10px;cursor:pointer}
+.lesson.done{border-left:4px solid #5fa85f}
+.lesson.locked{opacity:0.5}
+.lesson h4{font-size:16px;margin-bottom:5px}
+.lesson p{font-size:13px;opacity:0.8}
+.flashcard{background:linear-gradient(135deg,#1a1a2e,#16213e);border:2px solid #4a4234;border-radius:15px;padding:40px 20px;text-align:center;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
+.flashcard .big{font-size:32px;font-family:monospace;color:#ffd98a;margin-bottom:15px}
+.flashcard .hint{font-size:16px;opacity:0.8}
+.progress-bar{width:100%;height:8px;background:#1c1a16;border-radius:4px;overflow:hidden;margin:10px 0}
+.progress-fill{height:100%;background:linear-gradient(90deg,#667eea,#764ba2);transition:width 0.3s}
+.tab-row{display:flex;gap:5px;margin-bottom:12px;overflow-x:auto}
+.tab-row button{flex:1;min-width:80px;padding:10px;background:#1c1a16;border:1px solid #4a4234;color:#e8dcc0;border-radius:6px;font-size:13px;cursor:pointer;white-space:nowrap}
+.tab-row button.active{background:#2a2620;border-color:#f0e6d2}
+.hidden{display:none}
+.expl{background:#2a2620;border-left:3px solid #ffd98a;padding:10px;border-radius:6px;margin:10px 0;font-size:14px}
+</style>
+</head>
+<body>
+
+<div class="header">
+<h1>ГРОНСКИЙ · ШМЕС</h1>
+<p>Изучение языка с нуля до B2</p>
+</div>
+
+<div id="home" class="page active">
+<div class="grid grid-2" style="margin-bottom:15px">
+<div class="stat"><div class="num" id="s-words">0</div><div class="label">Слов изучено</div></div>
+<div class="stat"><div class="num" id="s-lessons">0</div><div class="label">Уроков пройдено</div></div>
+<div class="stat"><div class="num" id="s-acc">0%</div><div class="label">Точность</div></div>
+<div class="stat"><div class="num" id="s-level">A0</div><div class="label">Уровень</div></div>
+</div>
+<div class="card">
+<h3>Продолжить обучение</h3>
+<p id="next-lesson">Начни с алфавита</p>
+<button class="btn" onclick="showPage('alphabet')">Алфавит</button>
+<button class="btn btn-secondary" onclick="showPage('lessons')">Уроки</button>
+</div>
+<div class="card">
+<h3>Быстрый доступ</h3>
+<div class="grid grid-2">
+<button class="btn btn-secondary" onclick="showPage('dictionary')">📖 Словарь</button>
+<button class="btn btn-secondary" onclick="showPage('flashcards')">🃏 Карточки</button>
+<button class="btn btn-secondary" onclick="showPage('trainer')">✍️ Тренажёр</button>
+<button class="btn btn-secondary" onclick="showPage('chat')">💬 Диалоги</button>
+</div>
+</div>
+</div>
+
+<div id="alphabet" class="page">
+<h2 style="margin-bottom:15px">Алфавит и клавиатура</h2>
+<div class="card">
+<p>Нажимай на клавиши, чтобы писать. Каждая буква = один звук. Пишется слева направо.</p>
+</div>
+<div class="kb" id="keyboard"></div>
+<textarea id="write-area" placeholder="Пиши здесь на гронском..."></textarea>
+<div style="margin-top:10px">
+<button class="btn" onclick="clearWrite()">Очистить</button>
+<button class="btn btn-secondary" onclick="speakWrite()">🔊 Озвучить</button>
+</div>
+<div class="card" style="margin-top:15px">
+<h3>Правила чтения</h3>
+<p>• Ударение на предпоследний слог<br>
+• Нет немых букв<br>
+• Гласные краткие и отчётливые<br>
+• th=[θ], dh=[ð], kh=[χ], y=[ы], š=[ш], č=[ч]</p>
+</div>
+<div class="card">
+<h3>Практика: напиши эти слова</h3>
+<p id="practice-word" style="font-size:20px;color:#ffd98a;margin:10px 0">mes</p>
+<p id="practice-hint" style="opacity:0.8">речь, слово, язык</p>
+<button class="btn" onclick="nextPractice()">Следующее слово</button>
+<button class="btn btn-secondary" onclick="checkPractice()">Проверить</button>
+</div>
+</div>
+
+<div id="dictionary" class="page">
+<h2 style="margin-bottom:15px">Словарь</h2>
+<input type="text" id="dict-search" placeholder="Поиск..." oninput="filterDict()">
+<select id="dict-topic" onchange="filterDict()">
+<option value="">Все темы</option>
+</select>
+<div class="tab-row">
+<button class="active" onclick="filterType('all',this)">Все</button>
+<button onclick="filterType('root',this)">Корни</button>
+<button onclick="filterType('derived',this)">Производные</button>
+</div>
+<div id="dict-list"></div>
+</div>
+
+<div id="lessons" class="page">
+<h2 style="margin-bottom:15px">Курс обучения</h2>
+<div id="lessons-list"></div>
+</div>
+
+<div id="grammar" class="page">
+<h2 style="margin-bottom:15px">Грамматика</h2>
+<div id="grammar-list"></div>
+</div>
+
+<div id="flashcards" class="page">
+<h2 style="margin-bottom:15px">Карточки</h2>
+<div class="card">
+<p>Нажми на карточку, чтобы увидеть перевод. Оцени, насколько хорошо знал слово.</p>
+</div>
+<div class="flashcard" id="flashcard" onclick="flipCard()">
+<div class="big" id="fc-word">mes</div>
+<div class="hint" id="fc-hint">Нажми, чтобы увидеть перевод</div>
+</div>
+<div style="text-align:center;margin-top:15px">
+<button class="btn btn-secondary" onclick="rateCard(1)">Не знал</button>
+<button class="btn btn-secondary" onclick="rateCard(3)">Почти знал</button>
+<button class="btn btn-secondary" onclick="rateCard(5)">Знал</button>
+</div>
+<div class="card" style="margin-top:15px">
+<p>Карточек в очереди: <b id="fc-count">0</b></p>
+</div>
+</div>
+
+<div id="trainer" class="page">
+<h2 style="margin-bottom:15px">Тренажёр</h2>
+<div class="tab-row">
+<button class="active" onclick="startTrainer('translate',this)">Перевод</button>
+<button onclick="startTrainer('build',this)">Собрать</button>
+<button onclick="startTrainer('listen',this)">Аудирование</button>
+</div>
+<div id="trainer-area"></div>
+</div>
+
+<div id="chat" class="page">
+<h2 style="margin-bottom:15px">Диалоги</h2>
+<div class="chat-box" id="chat-box"></div>
+<input type="text" id="chat-input" placeholder="Пиши на гронском или русском..." onkeypress="if(event.key==='Enter')sendChat()">
+<button class="btn" onclick="sendChat()" style="width:100%;margin-top:10px">Отправить</button>
+<button class="btn btn-secondary" onclick="chatHint()" style="width:100%;margin-top:5px">💡 Подсказка</button>
+</div>
+
+<div id="tests" class="page">
+<h2 style="margin-bottom:15px">Тесты и экзамены</h2>
+<div id="tests-list"></div>
+</div>
+
+<div class="nav">
+<button class="active" onclick="showPage('home',this)"><span>🏠</span>Главная</button>
+<button onclick="showPage('alphabet',this)"><span>🔤</span>Алфавит</button>
+<button onclick="showPage('lessons',this)"><span>📚</span>Уроки</button>
+<button onclick="showPage('dictionary',this)"><span>📖</span>Словарь</button>
+<button onclick="showPage('trainer',this)"><span>✍️</span>Тесты</button>
+</div>
+
+<script>
+// АЛФАВИТ
+const ALPHABET=[
+{c:'a',s:'а'},{c:'e',s:'э'},{c:'i',s:'и'},{c:'o',s:'о'},{c:'u',s:'у'},
+{c:'q',s:'к(глуб)'},{c:'x',s:'х'},{c:'š',s:'ш'},{c:'č',s:'ч'},{c:'r',s:'р'},
+{c:'l',s:'л'},{c:'m',s:'м'},{c:'n',s:'н'},{c:'t',s:'т'},{c:'d',s:'д'},
+{c:'k',s:'к'},{c:'g',s:'г'},{c:'b',s:'б'},{c:'p',s:'п'},{c:'v',s:'в'},
+{c:'f',s:'ф'},{c:'z',s:'з'},{c:'s',s:'с'},{c:'h',s:'х(лёгк)'},{c:'j',s:'й'},
+{c:'w',s:'у(кр)'},{c:'y',s:'ы'},{c:'th',s:'тх[θ]'},{c:'dh',s:'дх[ð]'},{c:'kh',s:'х[χ]'}
+];
+
+// СЛОВАРЬ (из CSV)
+const WORDS=[
+// Ядро автора
+{l:'mes',r:'речь; слово; язык',t:'root',p:'сущ',tp:'core'},
+{l:'ash',r:'человек',t:'root',p:'сущ',tp:'core'},
+{l:'kar',r:'движение',t:'root',p:'сущ',tp:'core'},
+{l:'dar',r:'дело; действие',t:'root',p:'сущ/гл',tp:'core'},
+{l:'tor',r:'место',t:'root',p:'сущ',tp:'core'},
+{l:'kas',r:'соединение; связь',t:'root',p:'сущ',tp:'core'},
+{l:'kus',r:'разделение',t:'root',p:'сущ',tp:'core'},
+{l:'mar',r:'жизнь',t:'root',p:'сущ',tp:'core'},
+{l:'ven',r:'видеть',t:'root',p:'гл',tp:'core'},
+{l:'qal',r:'знать',t:'root',p:'гл',tp:'core'},
+{l:'ran',r:'идти',t:'root',p:'гл',tp:'core'},
+{l:'kel',r:'приходить',t:'root',p:'гл',tp:'core'},
+{l:'sur',r:'уходить',t:'root',p:'гл',tp:'core'},
+{l:'tal',r:'брать',t:'root',p:'гл',tp:'core'},
+{l:'gav',r:'давать',t:'root',p:'гл',tp:'core'},
+{l:'kem',r:'земля; почва',t:'root',p:'сущ',tp:'core'},
+{l:'sham',r:'город',t:'root',p:'сущ',tp:'core'},
+{l:'nar',r:'жить; существовать',t:'root',p:'гл',tp:'core'},
+// Природа
+{l:'var',r:'вода',t:'root',p:'сущ',tp:'nature'},
+{l:'kan',r:'огонь',t:'root',p:'сущ',tp:'nature'},
+{l:'sor',r:'солнце',t:'root',p:'сущ',tp:'nature'},
+{l:'lun',r:'луна',t:'root',p:'сущ',tp:'nature'},
+{l:'nok',r:'ночь',t:'root',p:'сущ',tp:'nature'},
+{l:'sol',r:'день',t:'root',p:'сущ',tp:'nature'},
+{l:'hara',r:'небо',t:'root',p:'сущ',tp:'nature'},
+{l:'sora',r:'звезда',t:'root',p:'сущ',tp:'nature'},
+{l:'mora',r:'море',t:'root',p:'сущ',tp:'nature'},
+{l:'tala',r:'гора',t:'root',p:'сущ',tp:'nature'},
+{l:'pira',r:'лес',t:'root',p:'сущ',tp:'nature'},
+{l:'bena',r:'дерево',t:'root',p:'сущ',tp:'nature'},
+{l:'fira',r:'цветок',t:'root',p:'сущ',tp:'nature'},
+{l:'kava',r:'камень',t:'root',p:'сущ',tp:'nature'},
+{l:'nura',r:'ветер',t:'root',p:'сущ',tp:'nature'},
+{l:'yara',r:'дождь',t:'root',p:'сущ',tp:'nature'},
+{l:'gora',r:'снег',t:'root',p:'сущ',tp:'nature'},
+{l:'zima',r:'лёд',t:'root',p:'сущ',tp:'nature'},
+{l:'pika',r:'птица',t:'root',p:'сущ',tp:'nature'},
+{l:'maku',r:'рыба',t:'root',p:'сущ',tp:'nature'},
+{l:'lopa',r:'трава',t:'root',p:'сущ',tp:'nature'},
+{l:'qema',r:'облако',t:'root',p:'сущ',tp:'nature'},
+{l:'xara',r:'остров',t:'root',p:'сущ',tp:'nature'},
+{l:'wena',r:'озеро',t:'root',p:'сущ',tp:'nature'},
+{l:'tem',r:'время',t:'root',p:'сущ',tp:'nature'},
+{l:'yera',r:'год',t:'root',p:'сущ',tp:'nature'},
+{l:'mona',r:'месяц',t:'root',p:'сущ',tp:'nature'},
+{l:'ora',r:'час',t:'root',p:'сущ',tp:'nature'},
+{l:'mina',r:'минута',t:'root',p:'сущ',tp:'nature'},
+// Люди
+{l:'mira',r:'семья',t:'root',p:'сущ',tp:'people'},
+{l:'ama',r:'мать',t:'root',p:'сущ',tp:'people'},
+{l:'aba',r:'отец',t:'root',p:'сущ',tp:'people'},
+{l:'sena',r:'ребёнок',t:'root',p:'сущ',tp:'people'},
+{l:'dara',r:'друг',t:'root',p:'сущ',tp:'people'},
+{l:'kora',r:'враг',t:'root',p:'сущ',tp:'people'},
+{l:'varo',r:'мужчина',t:'root',p:'сущ',tp:'people'},
+{l:'shena',r:'женщина',t:'root',p:'сущ',tp:'people'},
+{l:'yuna',r:'имя',t:'root',p:'сущ',tp:'people'},
+{l:'sari',r:'гость',t:'root',p:'сущ',tp:'people'},
+{l:'doma',r:'сосед',t:'root',p:'сущ',tp:'people'},
+{l:'lena',r:'учитель',t:'root',p:'сущ',tp:'people'},
+{l:'sava',r:'ученик',t:'root',p:'сущ',tp:'people'},
+{l:'qara',r:'врач',t:'root',p:'сущ',tp:'people'},
+{l:'tari',r:'работник',t:'root',p:'сущ',tp:'people'},
+{l:'zena',r:'руководитель',t:'root',p:'сущ',tp:'people'},
+{l:'nara',r:'народ',t:'root',p:'сущ',tp:'people'},
+{l:'meka',r:'гражданин',t:'root',p:'сущ',tp:'people'},
+{l:'fari',r:'товарищ',t:'root',p:'сущ',tp:'people'},
+{l:'rava',r:'родственник',t:'root',p:'сущ',tp:'people'},
+{l:'eshar',r:'народ; общность',t:'root',p:'сущ',tp:'people'},
+{l:'saf',r:'друг',t:'root',p:'сущ',tp:'people'},
+{l:'mel',r:'мать',t:'root',p:'сущ',tp:'people'},
+{l:'kin',r:'ребёнок',t:'root',p:'сущ',tp:'people'},
+{l:'bren',r:'брат',t:'root',p:'сущ',tp:'people'},
+{l:'sira',r:'сестра',t:'root',p:'сущ',tp:'people'},
+{l:'harv',r:'семья',t:'root',p:'сущ',tp:'people'},
+{l:'aran',r:'имя',t:'root',p:'сущ',tp:'people'},
+{l:'gov',r:'власть; управление',t:'root',p:'сущ',tp:'people'},
+{l:'daram',r:'закон; правило',t:'root',p:'сущ',tp:'people'},
+{l:'keth',r:'договор',t:'root',p:'сущ',tp:'people'},
+{l:'shor',r:'община; урок',t:'root',p:'сущ',tp:'people'},
+{l:'vash',r:'гость',t:'root',p:'сущ',tp:'people'},
+// Тело
+{l:'kori',r:'тело',t:'root',p:'сущ',tp:'body'},
+{l:'miri',r:'глаз',t:'root',p:'сущ',tp:'body'},
+{l:'nemi',r:'ухо',t:'root',p:'сущ',tp:'body'},
+{l:'sumi',r:'нос',t:'root',p:'сущ',tp:'body'},
+{l:'pali',r:'рот',t:'root',p:'сущ',tp:'body'},
+{l:'demi',r:'рука',t:'root',p:'сущ',tp:'body'},
+{l:'tumi',r:'нога',t:'root',p:'сущ',tp:'body'},
+{l:'seni',r:'сердце',t:'root',p:'сущ',tp:'body'},
+{l:'veti',r:'кровь',t:'root',p:'сущ',tp:'body'},
+{l:'huri',r:'кость',t:'root',p:'сущ',tp:'body'},
+{l:'lumi',r:'кожа',t:'root',p:'сущ',tp:'body'},
+{l:'navi',r:'волос',t:'root',p:'сущ',tp:'body'},
+{l:'rimi',r:'голос',t:'root',p:'сущ',tp:'body'},
+{l:'feni',r:'дыхание',t:'root',p:'сущ',tp:'body'},
+{l:'bari',r:'здоровье',t:'root',p:'сущ',tp:'body'},
+{l:'dori',r:'болезнь',t:'root',p:'сущ',tp:'body'},
+{l:'sori',r:'боль',t:'root',p:'сущ',tp:'body'},
+{l:'mavi',r:'сила',t:'root',p:'сущ',tp:'body'},
+{l:'sar',r:'тело',t:'root',p:'сущ',tp:'body'},
+{l:'qalb',r:'сердце',t:'root',p:'сущ',tp:'body'},
+{l:'man',r:'рука',t:'root',p:'сущ',tp:'body'},
+{l:'ped',r:'нога',t:'root',p:'сущ',tp:'body'},
+{l:'okh',r:'глаз',t:'root',p:'сущ',tp:'body'},
+{l:'sum',r:'ухо; слушать',t:'root',p:'сущ/гл',tp:'body'},
+{l:'narf',r:'рот',t:'root',p:'сущ',tp:'body'},
+{l:'sen',r:'голова',t:'root',p:'сущ',tp:'body'},
+{l:'dhem',r:'кровь',t:'root',p:'сущ',tp:'body'},
+{l:'hes',r:'дыхание',t:'root',p:'сущ',tp:'body'},
+{l:'val',r:'сила',t:'root',p:'сущ',tp:'body'},
+{l:'shem',r:'здоровый; хороший',t:'root',p:'прил',tp:'body'},
+{l:'murk',r:'усталость',t:'root',p:'сущ',tp:'body'},
+// Дом
+{l:'dom',r:'дом',t:'root',p:'сущ',tp:'home'},
+{l:'kasi',r:'дверь',t:'root',p:'сущ',tp:'home'},
+{l:'penu',r:'окно',t:'root',p:'сущ',tp:'home'},
+{l:'teli',r:'стол',t:'root',p:'сущ',tp:'home'},
+{l:'sedi',r:'стул',t:'root',p:'сущ',tp:'home'},
+{l:'lami',r:'кровать',t:'root',p:'сущ',tp:'home'},
+{l:'fara',r:'комната',t:'root',p:'сущ',tp:'home'},
+{l:'koriya',r:'стена',t:'root',p:'сущ',tp:'home'},
+{l:'daku',r:'крыша',t:'root',p:'сущ',tp:'home'},
+{l:'noki',r:'ключ',t:'root',p:'сущ',tp:'home'},
+{l:'saku',r:'сумка',t:'root',p:'сущ',tp:'home'},
+{l:'matu',r:'одежда',t:'root',p:'сущ',tp:'home'},
+{l:'vani',r:'обувь',t:'root',p:'сущ',tp:'home'},
+{l:'paki',r:'бумага',t:'root',p:'сущ',tp:'home'},
+{l:'suri',r:'книга',t:'root',p:'сущ',tp:'home'},
+{l:'meset',r:'письмо',t:'root',p:'сущ',tp:'home'},
+{l:'qalu',r:'лампа',t:'root',p:'сущ',tp:'home'},
+{l:'doru',r:'инструмент',t:'root',p:'сущ',tp:'home'},
+{l:'yavi',r:'пол',t:'root',p:'сущ',tp:'home'},
+{l:'beka',r:'полка',t:'root',p:'сущ',tp:'home'},
+{l:'dor',r:'дверь',t:'root',p:'сущ',tp:'home'},
+{l:'fen',r:'окно',t:'root',p:'сущ',tp:'home'},
+{l:'tav',r:'стол',t:'root',p:'сущ',tp:'home'},
+{l:'sed',r:'стул',t:'root',p:'сущ',tp:'home'},
+{l:'bed',r:'кровать',t:'root',p:'сущ',tp:'home'},
+{l:'pen',r:'книга',t:'root',p:'сущ',tp:'home'},
+{l:'tek',r:'письмо; писать',t:'root',p:'сущ/гл',tp:'home'},
+{l:'ras',r:'путь; дорога',t:'root',p:'сущ',tp:'home'},
+{l:'kesh',r:'одежда',t:'root',p:'сущ',tp:'home'},
+{l:'bak',r:'сумка',t:'root',p:'сущ',tp:'home'},
+{l:'vas',r:'сосуд',t:'root',p:'сущ',tp:'home'},
+{l:'qem',r:'гора; камень',t:'root',p:'сущ',tp:'home'},
+{l:'ber',r:'строить',t:'root',p:'гл',tp:'home'},
+// Глаголы
+{l:'shev',r:'слышать',t:'root',p:'гл',tp:'verbs'},
+{l:'pav',r:'есть',t:'root',p:'гл',tp:'verbs'},
+{l:'mun',r:'пить',t:'root',p:'гл',tp:'verbs'},
+{l:'sel',r:'читать',t:'root',p:'гл',tp:'verbs'},
+{l:'pel',r:'писать',t:'root',p:'гл',tp:'verbs'},
+{l:'qen',r:'спать',t:'root',p:'гл',tp:'verbs'},
+{l:'yem',r:'думать',t:'root',p:'гл',tp:'verbs'},
+{l:'zan',r:'любить',t:'root',p:'гл',tp:'verbs'},
+{l:'kor',r:'хотеть',t:'root',p:'гл',tp:'verbs'},
+{l:'fen',r:'мочь',t:'root',p:'гл',tp:'verbs'},
+{l:'del',r:'быть обязанным',t:'root',p:'гл',tp:'verbs'},
+{l:'sen',r:'чувствовать',t:'root',p:'гл',tp:'verbs'},
+{l:'lum',r:'светить',t:'root',p:'гл',tp:'verbs'},
+{l:'xar',r:'строить',t:'root',p:'гл',tp:'verbs'},
+{l:'qur',r:'искать',t:'root',p:'гл',tp:'verbs'},
+{l:'zav',r:'находить',t:'root',p:'гл',tp:'verbs'},
+{l:'rem',r:'помнить',t:'root',p:'гл',tp:'verbs'},
+{l:'nem',r:'забывать',t:'root',p:'гл',tp:'verbs'},
+{l:'thar',r:'обучать',t:'root',p:'гл',tp:'verbs'},
+{l:'dhel',r:'учиться',t:'root',p:'гл',tp:'verbs'},
+{l:'kush',r:'закрывать',t:'root',p:'гл',tp:'verbs'},
+{l:'sor',r:'ждать',t:'root',p:'гл',tp:'verbs'},
+{l:'ves',r:'помогать',t:'root',p:'гл',tp:'verbs'},
+{l:'qash',r:'спрашивать',t:'root',p:'гл',tp:'verbs'},
+{l:'dush',r:'отвечать',t:'root',p:'гл',tp:'verbs'},
+{l:'mer',r:'создавать; думать',t:'root',p:'гл',tp:'verbs'},
+{l:'zhel',r:'менять',t:'root',p:'гл',tp:'verbs'},
+{l:'fash',r:'делать',t:'root',p:'гл',tp:'verbs'},
+{l:'xem',r:'спать; отдыхать',t:'root',p:'гл',tp:'verbs'},
+{l:'jari',r:'играть',t:'root',p:'гл',tp:'verbs'},
+{l:'wesh',r:'путешествовать',t:'root',p:'гл',tp:'verbs'},
+{l:'bav',r:'покупать',t:'root',p:'гл',tp:'verbs'},
+{l:'dav',r:'продавать; работать',t:'root',p:'гл',tp:'verbs'},
+{l:'gash',r:'платить',t:'root',p:'гл',tp:'verbs'},
+{l:'thav',r:'нести',t:'root',p:'гл',tp:'verbs'},
+{l:'dhur'
